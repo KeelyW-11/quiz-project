@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>不插電玩程式小測驗</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Noto Sans TC", "PingFang TC", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff5f7;
+      padding: 16px;
+      color: #4b4b4b;
+    }
+
+    .quiz-wrapper {
+      position: relative;
+      background: #fffdfc;
+      border-radius: 24px;
+      box-shadow: 0 14px 40px rgba(255, 180, 195, 0.6);
+      max-width: 820px;
+      width: 100%;
+      padding: 22px 18px 18px;
+      border: 2px solid rgba(255, 205, 214, 0.9);
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .quiz-wrapper {
+        padding: 26px 30px 22px;
+      }
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #f06292;
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #8c6780;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffecf3;
+      color: #d2416b;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid #ffc2d4;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 6px;
+      gap: 8px;
+    }
+
+    .strawberry-board {
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+    }
+
+    .strawberry-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffe4f0, #fff5da);
+      border: 1px solid #ffb6c1;
+      box-shadow: 0 4px 12px rgba(255, 182, 193, 0.6);
+      font-size: 0.9rem;
+      color: #b5335f;
+      font-weight: 800;
+    }
+
+    .strawberry-counter svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .strawberry-count {
+      font-size: 0.95rem;
+    }
+
+    .strawberry-bounce {
+      animation: strawberry-bounce 0.5s ease;
+    }
+
+    @keyframes strawberry-bounce {
+      0% {
+        transform: scale(1);
+      }
+      30% {
+        transform: scale(1.2);
+      }
+      60% {
+        transform: scale(0.96);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: #ffedf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9eb5, #ffd77f, #9edbff);
+      border-radius: 999px;
+      transition: width 0.25s ease-out;
+    }
+
+    .progress-text {
+      font-size: 0.85rem;
+      color: #ae8091;
+      margin-top: 4px;
+      margin-bottom: 12px;
+      text-align: right;
+    }
+
+    .question-number {
+      font-weight: 800;
+      color: #ff6f91;
+      margin-bottom: 4px;
+      font-size: 0.96rem;
+    }
+
+    .question-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #4b4b4b;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: #ffffff;
+      color: #4b4b4b;
+      font-size: 0.96rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+    }
+
+    .option-btn:hover {
+      background: #fff3f7;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(255, 189, 206, 0.45);
+    }
+
+    .option-btn span.label {
+      font-weight: 800;
+      color: #ff7aa5;
+      flex-shrink: 0;
+      width: 24px;
+      text-align: center;
+    }
+
+    .option-btn span.text {
+      flex: 1;
+    }
+
+    .option-btn.selected {
+      border-color: #ff9eb5;
+      background: #ffe6f0;
+      box-shadow: 0 4px 10px rgba(255, 158, 181, 0.6);
+    }
+
+    .option-btn.correct {
+      border-color: #39b274;
+      background: #e6fff0;
+      box-shadow: 0 4px 12px rgba(57, 178, 116, 0.5);
+    }
+
+    .option-btn.wrong-choice {
+      border-color: #ff9e9e;
+      background: #ffeef0;
+    }
+
+    .option-btn.disabled {
+      cursor: default;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .feedback {
+      min-height: 22px;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+      font-weight: 800;
+    }
+
+    .feedback.correct {
+      color: #3c9a5b;
+    }
+
+    .feedback.wrong {
+      color: #e2435e;
+    }
+
+    .tip {
+      font-size: 0.86rem;
+      color: #9a7186;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out,
+        background 0.12s ease-out, opacity 0.12s ease-out;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff9eb5, #ffd77f);
+      color: #6b1435;
+      box-shadow: 0 4px 10px rgba(255, 158, 181, 0.7);
+    }
+
+    .btn-primary:hover:enabled {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(255, 158, 181, 0.9);
+    }
+
+    .btn-secondary {
+      background: #e2f1ff;
+      color: #1f4c86;
+      border: 1px solid #bedcff;
+    }
+
+    .btn-secondary:hover {
+      background: #d4ebff;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 小熊送草莓動畫 Overlay */
+    .bear-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 245, 247, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 10px;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    .bear-overlay.active {
+      display: flex;
+    }
+
+    .bear-wrapper {
+      width: 180px;
+      max-width: 45vw;
+      transform: translateX(-120%);
+      transition: transform 0.6s ease-out;
+    }
+
+    .bear-wrapper.slide-in {
+      transform: translateX(0%);
+    }
+
+    @media (max-width: 480px) {
+      .bear-wrapper {
+        width: 140px;
+      }
+    }
+
+    .bear-overlay-message {
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ffecf3;
+      border: 1px solid #ffb6c1;
+      color: #c03462;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 8px rgba(255, 158, 181, 0.6);
+      text-align: center;
+    }
+
+    .strawberry-hand {
+      transform-origin: center;
+    }
+
+    .strawberry-offer {
+      animation: hand-offer 0.7s ease-out 0.2s both;
+    }
+
+    @keyframes hand-offer {
+      0% {
+        transform: translateX(-4px) translateY(1px) rotate(-5deg) scale(1);
+      }
+      50% {
+        transform: translateX(3px) translateY(-2px) rotate(4deg) scale(1.12);
+      }
+      100% {
+        transform: translateX(0) translateY(0) rotate(0deg) scale(1);
+      }
+    }
+
+    /* 結果區 */
+    .result {
+      text-align: center;
+      padding: 14px 4px 8px;
+    }
+
+    .result-score {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #f06292;
+      margin-bottom: 4px;
+    }
+
+    .result-text {
+      font-size: 1rem;
+      color: #7d5264;
+      margin-bottom: 6px;
+    }
+
+    .result-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: #fff0f6;
+      color: #c53b6b;
+      border: 1px solid #ffb6c1;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #b48393;
+    }
+
+    @media (max-width: 640px) {
+      .title {
+        font-size: 1.3rem;
+      }
+
+      .quiz-wrapper {
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-wrapper">
+    <div class="quiz-header">
+      <div>
+        <div class="title">不插電玩程式小測驗</div>
+        <div class="subtitle">一次一題，選好再送出，看看能收集幾顆草莓！</div>
+      </div>
+      <div class="badge">共 5 題</div>
+    </div>
+
+    <div class="top-bar">
+      <div></div>
+      <div class="strawberry-board">
+        <div class="strawberry-counter" id="strawberryCounter">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path
+              d="M22 20c1.5-4.5 4.5-7 10-7s8.5 2.5 10 7"
+              fill="#7fbf5b"
+              stroke="#5e8f3f"
+              stroke-width="2"
+              stroke-linecap="round" />
+            <path
+              d="M32 10c0 2-0.5 4-1.5 5.5"
+              stroke="#5e8f3f"
+              stroke-width="2"
+              stroke-linecap="round" />
+            <path
+              d="M32 16C22 16 14 22 14 32c0 10 6.5 18 18 18s18-8 18-18C50 22 42 16 32 16z"
+              fill="#ff6f9b"
+              stroke="#e04370"
+              stroke-width="2" />
+            <circle cx="26" cy="26" r="1.6" fill="#ffe4f0" />
+            <circle cx="30" cy="30" r="1.6" fill="#ffe4f0" />
+            <circle cx="36" cy="27" r="1.6" fill="#ffe4f0" />
+            <circle cx="38" cy="33" r="1.6" fill="#ffe4f0" />
+            <circle cx="28" cy="36" r="1.6" fill="#ffe4f0" />
+            <circle cx="34" cy="39" r="1.6" fill="#ffe4f0" />
+          </svg>
+          <span class="strawberry-count" id="strawberryCountText">x 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">第 1 題 / 共 5 題</div>
+
+    <!-- 題目區 -->
+    <div id="questionArea">
+      <div class="question-number" id="questionNumber"></div>
+      <div class="question-text" id="questionText"></div>
+
+      <div class="options" id="optionsContainer"></div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="tip" id="tipText"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="submitBtn" disabled>
+          確認送出
+        </button>
+        <button class="btn btn-primary hidden" id="nextBtn">
+          下一題
+        </button>
+      </div>
+    </div>
+
+    <!-- 結果區 -->
+    <div id="resultArea" class="result hidden">
+      <div class="result-score" id="finalScore"></div>
+      <div class="result-text" id="finalMessage"></div>
+      <div class="result-badge" id="resultBadge"></div>
+      <div class="actions" style="justify-content: center; margin-top: 16px;">
+        <button class="btn btn-primary" id="restartBtnFinal">
+          重新測驗
+        </button>
+      </div>
+    </div>
+
+    <!-- 小熊送草莓動畫 Overlay -->
+    <div class="bear-overlay" id="reward-overlay">
+      <div class="bear-wrapper" id="bearWrapper">
+        <svg viewBox="0 0 140 120" aria-hidden="true">
+          <!-- 身體 -->
+          <ellipse cx="80" cy="80" rx="32" ry="30" fill="#ffe0c2" />
+          <!-- 頭 -->
+          <circle cx="80" cy="52" r="24" fill="#ffe0c2" />
+          <!-- 耳朵 -->
+          <circle cx="64" cy="38" r="8" fill="#ffe0c2" />
+          <circle cx="96" cy="38" r="8" fill="#ffe0c2" />
+          <circle cx="64" cy="38" r="4.5" fill="#ffcfb0" />
+          <circle cx="96" cy="38" r="4.5" fill="#ffcfb0" />
+          <!-- 眼睛 -->
+          <circle cx="72" cy="50" r="3" fill="#5b3b2a" />
+          <circle cx="88" cy="50" r="3" fill="#5b3b2a" />
+          <!-- 鼻子與嘴巴 -->
+          <ellipse cx="80" cy="58" rx="6" ry="4" fill="#5b3b2a" />
+          <path d="M76 62 Q80 66 84 62" stroke="#5b3b2a" stroke-width="1.6" fill="none" />
+          <!-- 左手 -->
+          <path
+            d="M60 78 Q50 84 46 96"
+            fill="none"
+            stroke="#ffe0c2"
+            stroke-width="10"
+            stroke-linecap="round" />
+          <!-- 右手（拿草莓） -->
+          <g class="strawberry-hand strawberry-offer">
+            <path
+              d="M100 78 Q110 84 118 96"
+              fill="none"
+              stroke="#ffe0c2"
+              stroke-width="10"
+              stroke-linecap="round" />
+            <!-- 草莓 -->
+            <g transform="translate(116,92) scale(0.55)">
+              <path
+                d="M-6 -6c1.4-4.2 4.2-6.6 9.3-6.6s7.9 2.4 9.3 6.6"
+                fill="#7fbf5b"
+                stroke="#5e8f3f"
+                stroke-width="1.6"
+                stroke-linecap="round" />
+              <path
+                d="M3 -10c0 1.8-0.4 3.4-1.3 4.8"
+                stroke="#5e8f3f"
+                stroke-width="1.6"
+                stroke-linecap="round" />
+              <path
+                d="M3 -6C-5.5 -6-12 0-12 8c0 8.5 5.7 15.2 15 15.2S18 16.5 18 8C18 0 11.5 -6 3 -6z"
+                fill="#ff6f9b"
+                stroke="#e04370"
+                stroke-width="1.6" />
+              <circle cx="-2" cy="0" r="1.4" fill="#ffe4f0" />
+              <circle cx="2" cy="4" r="1.4" fill="#ffe4f0" />
+              <circle cx="8" cy="1" r="1.4" fill="#ffe4f0" />
+              <circle cx="10" cy="7" r="1.4" fill="#ffe4f0" />
+              <circle cx="0" cy="10" r="1.4" fill="#ffe4f0" />
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="bear-overlay-message">
+        點擊畫面繼續 (Click to Continue)
+      </div>
+    </div>
+
+    <div class="footer-note">這是「不插電玩程式」的小測驗，用生活情境練習運算思維。</div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: "第1題｜",
+        question:
+          "要把「洗手」寫成最合理的程式流程，哪一個順序最正確？",
+        options: [
+          "沖水 → 擦乾 → 抹肥皂 → 搓手 → 沖水",
+          "抹肥皂 → 沖水 → 搓手 → 擦乾 → 沖水",
+          "沖水 → 抹肥皂 → 搓手 → 沖水 → 擦乾",
+          "搓手 → 抹肥皂 → 沖水 → 沖水 → 擦乾"
+        ],
+        correctIndex: 2
+      },
+      {
+        title: "第2題｜",
+        question:
+          "小明的「整理書包流程」如下：1.把課本放進書包 2.檢查明天課表 3.把作業放進書包 4.確認文具是否齊全。這個流程最可能的問題是什麼？",
+        options: [
+          "第1步應該放最後",
+          "第2步應該放最前面",
+          "第3步應該刪掉",
+          "第4步應該在第1步前面"
+        ],
+        correctIndex: 1
+      },
+      {
+        title: "第3題｜",
+        question:
+          "規則：如果今天降雨機率 ≥ 60%，就帶雨傘；否則不帶。今天降雨機率是 60%。小明應該怎麼做？",
+        options: [
+          "帶雨傘",
+          "不帶雨傘",
+          "帶雨衣但不帶雨傘",
+          "無法判斷"
+        ],
+        correctIndex: 0
+      },
+      {
+        title: "第4題｜",
+        question:
+          "規則：如果「有借書證」而且「沒大聲喧嘩」，就可以進圖書館。下列哪一種情況可以進圖書館？",
+        options: [
+          "沒借書證、沒大聲喧嘩",
+          "有借書證、但大聲喧嘩",
+          "有借書證、沒大聲喧嘩",
+          "沒借書證、又大聲喧嘩"
+        ],
+        correctIndex: 2
+      },
+      {
+        title: "第5題｜",
+        question:
+          "小華在地上走格子，起點在第 0 格。規則如下：1. 先前進 3 格 2. 如果現在站在偶數格，就再前進 2 格；否則後退 1 格。小華最後會站在第幾格？",
+        options: [
+          "第 2 格",
+          "第 4 格",
+          "第 5 格",
+          "第 6 格"
+        ],
+        correctIndex: 0
+      }
+    ];
+
+    let currentIndex = 0;
+    let strawberries = 0;
+    let selectedIndex = null;
+    let hasSubmitted = false;
+
+    const questionNumberEl = document.getElementById("questionNumber");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainerEl = document.getElementById("optionsContainer");
+    const feedbackEl = document.getElementById("feedback");
+    const tipTextEl = document.getElementById("tipText");
+    const submitBtnEl = document.getElementById("submitBtn");
+    const nextBtnEl = document.getElementById("nextBtn");
+    const progressFillEl = document.getElementById("progressFill");
+    const progressTextEl = document.getElementById("progressText");
+    const questionAreaEl = document.getElementById("questionArea");
+    const resultAreaEl = document.getElementById("resultArea");
+    const finalScoreEl = document.getElementById("finalScore");
+    const finalMessageEl = document.getElementById("finalMessage");
+    const resultBadgeEl = document.getElementById("resultBadge");
+    const restartBtnFinalEl = document.getElementById("restartBtnFinal");
+    const strawberryCounterEl = document.getElementById("strawberryCounter");
+    const strawberryCountTextEl = document.getElementById("strawberryCountText");
+    const bearOverlayEl = document.getElementById("reward-overlay");
+    const bearWrapperEl = document.getElementById("bearWrapper");
+
+    function updateProgress() {
+      const total = questions.length;
+      const current = currentIndex + 1;
+      const percent = (current / total) * 100;
+      progressFillEl.style.width = percent + "%";
+      progressTextEl.textContent = `第 ${current} 題 / 共 ${total} 題`;
+    }
+
+    function updateStrawberryDisplay() {
+      strawberryCountTextEl.textContent = "x " + strawberries;
+    }
+
+    function triggerStrawberryBounce() {
+      strawberryCounterEl.classList.remove("strawberry-bounce");
+      void strawberryCounterEl.offsetWidth;
+      strawberryCounterEl.classList.add("strawberry-bounce");
+    }
+
+    function showBear() {
+      bearOverlayEl.classList.add("active");
+      bearWrapperEl.classList.remove("slide-in");
+      void bearWrapperEl.offsetWidth;
+      bearWrapperEl.classList.add("slide-in");
+    }
+
+    function hideBear() {
+      bearOverlayEl.classList.remove("active");
+      bearWrapperEl.classList.remove("slide-in");
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      selectedIndex = null;
+      hasSubmitted = false;
+
+      questionNumberEl.textContent = q.title;
+      questionTextEl.textContent = q.question;
+
+      optionsContainerEl.innerHTML = "";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      tipTextEl.textContent = "";
+
+      submitBtnEl.disabled = true;
+      submitBtnEl.classList.remove("hidden");
+      nextBtnEl.classList.add("hidden");
+
+      hideBear();
+
+      const letters = ["A", "B", "C", "D"];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.type = "button";
+        btn.innerHTML = `
+          <span class="label">${letters[idx]}.</span>
+          <span class="text">${opt}</span>
+        `;
+        btn.addEventListener("click", () => handleSelect(idx, btn));
+        optionsContainerEl.appendChild(btn);
+      });
+
+      updateProgress();
+    }
+
+    function handleSelect(idx, btn) {
+      if (hasSubmitted) return;
+      selectedIndex = idx;
+
+      const allButtons = optionsContainerEl.querySelectorAll(".option-btn");
+      allButtons.forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+
+      submitBtnEl.disabled = false;
+    }
+
+    function handleSubmit() {
+      if (selectedIndex === null || hasSubmitted) return;
+      hasSubmitted = true;
+
+      submitBtnEl.disabled = true;
+
+      const q = questions[currentIndex];
+      const allButtons = optionsContainerEl.querySelectorAll(".option-btn");
+
+      allButtons.forEach((btn) => {
+        btn.classList.add("disabled");
+      });
+
+      const correctIdx = q.correctIndex;
+      const correctBtn = allButtons[correctIdx];
+
+      if (selectedIndex === correctIdx) {
+        feedbackEl.textContent = "答對了！";
+        feedbackEl.className = "feedback correct";
+
+        strawberries += 1;
+        updateStrawberryDisplay();
+        triggerStrawberryBounce();
+        showBear();
+
+        correctBtn.classList.add("correct");
+      } else {
+        feedbackEl.textContent = "答錯了！";
+        feedbackEl.className = "feedback wrong";
+
+        const selectedBtn = allButtons[selectedIndex];
+        selectedBtn.classList.add("wrong-choice");
+        correctBtn.classList.add("correct");
+      }
+
+      if (currentIndex < questions.length - 1) {
+        nextBtnEl.textContent = "下一題";
+      } else {
+        nextBtnEl.textContent = "看結果";
+      }
+      nextBtnEl.classList.remove("hidden");
+    }
+
+    function showResult() {
+      questionAreaEl.classList.add("hidden");
+      resultAreaEl.classList.remove("hidden");
+      hideBear();
+
+      finalScoreEl.textContent = `你收集到了 ${strawberries} 顆草莓！`;
+
+      let message = "";
+      let badge = "";
+
+      if (strawberries === 5) {
+        message = "太厲害了！你是運算思維大師！";
+        badge = "草莓滿分王 🍓🍓🍓🍓🍓";
+      } else if (strawberries >= 3) {
+        message = "很棒喔！收穫滿滿！";
+        badge = "草莓收成不錯喔 🍓";
+      } else {
+        message = "再接再厲，下次會更好！";
+        badge = "草莓正在慢慢長大中 🌱";
+      }
+
+      finalMessageEl.textContent = message;
+      resultBadgeEl.textContent = badge;
+    }
+
+    function goNext() {
+      hideBear();
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      strawberries = 0;
+      selectedIndex = null;
+      hasSubmitted = false;
+      updateStrawberryDisplay();
+      strawberryCounterEl.classList.remove("strawberry-bounce");
+      questionAreaEl.classList.remove("hidden");
+      resultAreaEl.classList.add("hidden");
+      renderQuestion();
+    }
+
+    submitBtnEl.addEventListener("click", handleSubmit);
+    nextBtnEl.addEventListener("click", goNext);
+    restartBtnFinalEl.addEventListener("click", restartQuiz);
+    bearOverlayEl.addEventListener("click", () => {
+      if (!bearOverlayEl.classList.contains("active")) return;
+      hideBear();
+      goNext();
+    });
+
+    // 初始化
+    updateStrawberryDisplay();
+    renderQuestion();
+  </script>
+</body>
+</html>
